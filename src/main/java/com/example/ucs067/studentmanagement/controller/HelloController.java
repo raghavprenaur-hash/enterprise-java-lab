@@ -5,6 +5,9 @@ import java.util.List;
 import com.example.ucs067.studentmanagement.Student;
 import com.example.ucs067.studentmanagement.repository.StudentRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +41,36 @@ public class HelloController {
     @GetMapping("/students")
     public List<Student> getStudents() {
         return studentRepository.findAll();
+    }
+
+    // GET students with pagination, e.g. /students/page?page=0&size=2
+    @GetMapping("/students/page")
+    public Page<Student> getStudentsPage(Pageable pageable) {
+        return studentRepository.findAll(pageable);
+    }
+
+    // GET students sorted by name
+    @GetMapping("/students/sort/name")
+    public List<Student> getStudentsSortedByName() {
+        return studentRepository.findAll(Sort.by("name"));
+    }
+
+    // Derived query: exact name match
+    @GetMapping("/students/search/name/{name}")
+    public List<Student> searchByName(@PathVariable String name) {
+        return studentRepository.findByName(name);
+    }
+
+    // Derived query: name contains keyword
+    @GetMapping("/students/search/name/contains/{keyword}")
+    public List<Student> searchByNameContaining(@PathVariable String keyword) {
+        return studentRepository.findByNameContaining(keyword);
+    }
+
+    // Derived query: exact email match
+    @GetMapping("/students/search/email/{email}")
+    public List<Student> searchByEmail(@PathVariable String email) {
+        return studentRepository.findByEmail(email);
     }
 
     // POST - add a new student
