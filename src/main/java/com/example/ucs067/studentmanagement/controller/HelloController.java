@@ -2,7 +2,9 @@ package com.example.ucs067.studentmanagement.controller;
 
 import java.util.List;
 
+import com.example.ucs067.studentmanagement.Course;
 import com.example.ucs067.studentmanagement.Student;
+import com.example.ucs067.studentmanagement.repository.CourseRepository;
 import com.example.ucs067.studentmanagement.repository.StudentRepository;
 
 import org.springframework.data.domain.Page;
@@ -21,10 +23,36 @@ import org.springframework.web.bind.annotation.RestController;
 public class HelloController {
 
     private final StudentRepository studentRepository;
+    private final CourseRepository courseRepository;
 
-    // Constructor injection: Spring supplies the repository bean
-    public HelloController(StudentRepository studentRepository) {
+    // Constructor injection: Spring supplies both repository beans
+    public HelloController(
+            StudentRepository studentRepository,
+            CourseRepository courseRepository) {
+
         this.studentRepository = studentRepository;
+        this.courseRepository = courseRepository;
+    }
+
+    // GET all courses
+    @GetMapping("/courses")
+    public List<Course> getCourses() {
+        return courseRepository.findAll();
+    }
+
+    // POST - create a course and assign it to an existing student
+    @PostMapping("/students/{studentId}/courses")
+    public ResponseEntity<Course> addCourseToStudent(
+            @PathVariable int studentId,
+            @RequestBody Course course) {
+
+        return studentRepository.findById(studentId)
+                .map(student -> {
+                    course.setStudent(student);   // owning side sets the foreign key
+                    Course savedCourse = courseRepository.save(course);
+                    return ResponseEntity.ok(savedCourse);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/hello")
