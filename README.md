@@ -2,13 +2,14 @@
 
 A Spring Boot REST API for managing students and their courses, built step by step across the Enterprise Java lab experiments. It starts as a "Hello, Spring Boot!" app and grows into a secured, validated, MySQL-backed CRUD service with automated tests.
 
-All experiments live in **one project**. Each experiment is a separate Git commit and tag (`exp-01-02` … `exp-09`), so you can see exactly what changed at every stage:
+All experiments live in **one project**. Each experiment is a separate Git commit, so you can see exactly what changed at every stage (on GitHub: the **Commits** link at the top of the file list).
 
 ```bash
-git log --oneline          # one commit per experiment
-git checkout exp-05        # view the project as it was after Experiment 5
-git checkout main          # back to the final version
-git diff exp-06 exp-07     # see what Experiment 7 changed
+git log --oneline                                  # one commit per experiment
+git log --oneline --grep="Experiment 5"            # find the Experiment 5 commit id
+git checkout <commit-id>                           # view the project as it was after that experiment
+git checkout main                                  # back to the final version
+git show <commit-id> --stat                        # list the files an experiment changed
 ```
 
 ## Tech stack
