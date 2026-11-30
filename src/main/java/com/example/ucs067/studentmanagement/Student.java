@@ -10,15 +10,23 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "students")
 public class Student {
 
     @Id
+    @Positive(message = "Student ID must be a positive number")
     private int id;
 
+    @NotBlank(message = "Student name is required")
     private String name;
+
+    @NotBlank(message = "Student email is required")
+    @Email(message = "Please provide a valid email address")
     private String email;
 
     // One student -> many courses. "mappedBy" points to Course.student (the owning side).
