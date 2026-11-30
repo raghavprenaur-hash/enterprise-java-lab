@@ -1,16 +1,23 @@
 package com.example.ucs067.studentmanagement;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "students")
 public class Student {
 
+    @Id
     private int id;
+
     private String name;
     private String email;
 
-    // Default constructor (needed so Spring/Jackson can build a Student from JSON)
+    // Default constructor (required by JPA and Jackson)
     public Student() {
     }
 
-    // Parameterized constructor (used to create students manually)
     public Student(int id, String name, String email) {
         this.id = id;
         this.name = name;
