@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -18,6 +19,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class StudentManagementApplicationTests {
 
+    private static final String USER = "admin";
+    private static final String PASSWORD = "admin123";
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -26,7 +30,9 @@ class StudentManagementApplicationTests {
     void contextLoads() {
     }
 
-    // GET /hello returns 200 and the greeting text
+    // ---------- Experiment 8: API behaviour ----------
+
+    // GET /hello is public: 200 and the greeting text, no credentials needed
     @Test
     void helloEndpointReturnsMessage() throws Exception {
         mockMvc.perform(get("/hello"))
@@ -38,6 +44,7 @@ class StudentManagementApplicationTests {
     @Test
     void invalidStudentDataReturnsBadRequest() throws Exception {
         mockMvc.perform(post("/students")
+                        .with(httpBasic(USER, PASSWORD))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"id\":10,\"name\":\"\",\"email\":\"not-an-email\"}"))
                 .andExpect(status().isBadRequest())
@@ -51,6 +58,7 @@ class StudentManagementApplicationTests {
     @Test
     void validStudentIsCreatedWithGeneratedId() throws Exception {
         mockMvc.perform(post("/students")
+                        .with(httpBasic(USER, PASSWORD))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Karan Verma\",\"email\":\"karan@example.com\"}"))
                 .andExpect(status().isOk())
@@ -61,7 +69,40 @@ class StudentManagementApplicationTests {
     // Unknown ID -> 404
     @Test
     void unknownStudentReturnsNotFound() throws Exception {
-        mockMvc.perform(get("/students/99999"))
+        mockMvc.perform(get("/students/99999")
+                        .with(httpBasic(USER, PASSWORD)))
                 .andExpect(status().isNotFound());
+    }
+
+    // ---------- Experiment 9: security ----------
+
+    // Protected endpoint without credentials -> 401
+    @Test
+    void studentsWithoutCredentialsReturnsUnauthorized() throws Exception {
+        mockMvc.perform(get("/students"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // Protected endpoint with correct credentials -> 200
+    @Test
+    void studentsWithCorrectCredentialsReturnsOk() throws Exception {
+        mockMvc.perform(get("/students")
+                        .with(httpBasic(USER, PASSWORD)))
+                .andExpect(status().isOk());
+    }
+
+    // Protected endpoint with wrong password -> 401
+    @Test
+    void studentsWithWrongPasswordReturnsUnauthorized() throws Exception {
+        mockMvc.perform(get("/students")
+                        .with(httpBasic(USER, "wrong123")))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // /courses is protected too
+    @Test
+    void coursesWithoutCredentialsReturnsUnauthorized() throws Exception {
+        mockMvc.perform(get("/courses"))
+                .andExpect(status().isUnauthorized());
     }
 }
